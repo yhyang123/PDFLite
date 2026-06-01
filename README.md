@@ -1,6 +1,6 @@
 # PDFLite
 
-一个轻量级的 macOS 原生 PDF 阅读器 + 批注工具，**完全用 SwiftPM + AppKit 命令行构建**——不需要 Xcode。
+一个轻量级的 macOS 原生 PDF 阅读器 + 批注工具
 
 ![macOS](https://img.shields.io/badge/macOS-13.0+-blue) ![Swift](https://img.shields.io/badge/Swift-5.9-orange) ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -9,7 +9,7 @@
 macOS 自带 Preview.app 已经够用，但它有几个痛点：
 
 - 不能渲染论文 PDF 的二级目录
-- 批注做完只能写一行短文字，不支持 Markdown
+- 不支持 Markdown 批注
 
 
 PDFLite 针对**学术论文阅读场景**做了优化：
@@ -138,41 +138,6 @@ PDFLite/
 │   └── RecentFiles.swift           # UserDefaults 最近文件列表
 └── PDFLite.app/                    # 构建输出（gitignore）
 ```
-
-## 设计选择
-
-### 为什么不用 Xcode？
-
-完全用 `swift build` + 手动维护的 `Info.plist` + 自建 `.app` bundle，理由：
-
-- 一份 `Package.swift` 就能完整描述项目，源代码可读
-- 不需要 `.xcodeproj` 这种二进制文件搅 git diff
-- 任何只装了 Command Line Tools 的 Mac 都能编
-
-代价：没有 Interface Builder，所有 UI 都是手写 AppKit。
-
-### 为什么自己实现启发式目录？
-
-学术论文 PDF（特别是单栏投稿格式）经常：
-
-- PDF 内嵌 `outlineRoot` 缺失 / 只有 1 条"标题本身"
-- TOC 页是栅格化图片，不是结构化数据
-
-启发式判定靠 **字号 + 粗体 + 章节关键词**，对 5 份真实论文的命中率：
-
-| 论文类型 | 原生目录 | 启发式回退 |
-|---|---|---|
-| ECCV 投稿格式 | ❌ (1 条) | ✅ 6 条顶级章节 |
-| 中文论文 (智在无界) | ✅ 15 条 | 不触发 |
-| PI 系列 | ✅ 20 条 | 不触发 |
-| 综述论文 | ✅ 12 条 | 不触发 |
-| PPT 导出 PDF | ❌ | ⚠️ 仅识别 2 条噪声（未来要支持 page-thumbnail 回退） |
-
-### 为什么批注存 `<<UUID>>\n用户笔记` 这种自定义格式？
-
-PDF Annotation 的 `contents` 是用户可见的纯文本字段。要让侧栏稳定地"双向定位"，每个批注需要稳定 ID——但 PDFKit 没暴露 annotation 的持久化 ID。
-
-方案：把 UUID 嵌入 `contents` 头部，正则解析时分离 UUID 和实际用户笔记。代价是直接用 Preview 打开会看到 `<<...>>` 前缀，但保留了完整跨工具兼容性。
 
 ## 已知限制
 
