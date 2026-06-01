@@ -1,0 +1,43 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Spotlight / Trash
+.Spotlight-V100
+.Trashes
+
+# SwiftPM build artifacts
+.build/
+.swiftpm/
+Packages/
+*.xcodeproj/
+*.xcworkspace/
+.package.resolved
+
+# 构建产物（.app bundle 由 build.sh 生成，不入库）
+PDFLite.app/
+
+# 打包产物（DMG / staging）
+dist/
+
+# 构建中间产物
+assets/PDFLite.iconset/
+
+# Xcode user data (以防有人用 Xcode 打开)
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 临时
+*.log
+*.tmp
+*~
